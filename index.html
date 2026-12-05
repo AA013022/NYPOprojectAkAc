@@ -2,384 +2,267 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Examly | Board Countdown</title>
-<style>
-:root{
- --bg:#f5f6fc;--card:#fff;--nav:#171c36;
- --primary:#6558ed;--muted:#9299ad;
- --text:#202642;--border:#eceef5;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text)}
-button,input{font:inherit}
-button{cursor:pointer}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:245px;background:var(--nav);color:white;padding:25px 17px;flex-shrink:0}
-.logo{font-size:23px;font-weight:800;padding:8px 12px;margin-bottom:35px}
-.logo span{color:#9b91ff}
-.nav-title{font-size:10px;letter-spacing:2px;color:#777f9c;padding:12px}
-.navbtn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:none;color:#b4bad0;text-align:left;margin:4px 0;font-size:14px}
-.navbtn.active,.navbtn:hover{background:#30365c;color:white}
-.sidebar-bottom{margin-top:60px;background:#272e50;padding:15px;border-radius:12px;font-size:12px;color:#c8cce0}
-.main{flex:1;min-width:0;padding:28px 4%;max-width:1500px;margin:auto;width:100%}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
-h1{font-size:25px;margin:0 0 7px}
-.sub{font-size:13px;color:var(--muted)}
-.avatar{background:#e8e4ff;color:#6558ed;border-radius:50%;padding:12px;font-weight:bold}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:19px;box-shadow:0 4px 15px #28345b06}
-.statname{color:var(--muted);font-size:12px}
-.statnum{font-size:28px;font-weight:800;margin:12px 0 5px}
-.purple{color:var(--primary)}
-.countbox{background:linear-gradient(120deg,#29204e,#5141a6);color:white;border-radius:17px;padding:25px;margin-bottom:18px;position:relative;overflow:hidden}
-.countbox:after{content:"✦";position:absolute;right:35px;top:10px;font-size:110px;color:#ffffff12}
-.countlabel{font-size:11px;color:#c9c0ff;letter-spacing:2px}
-.timer{display:flex;gap:12px;margin-top:20px;max-width:400px}
-.timeunit{background:#ffffff15;padding:13px;border-radius:10px;text-align:center;flex:1}
-.timeunit strong{display:block;font-size:27px}
-.timeunit small{font-size:10px;color:#d4cff7}
-.columns{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
-.heading{font-size:17px;font-weight:750;margin-bottom:17px}
-.task{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
-.task:last-child{border:0}
-.task input{accent-color:var(--primary);width:17px;height:17px}
-.tasktext{font-size:13px;flex:1}
-.muted{font-size:11px;color:var(--muted);margin-top:5px}
-.tag{background:#f0edff;color:#6558ed;border-radius:20px;padding:5px 9px;font-size:10px}
-.bar{height:7px;background:#eceef5;border-radius:20px;margin:12px 0;overflow:hidden}
-.bar div{height:100%;background:var(--primary);border-radius:20px}
-.subject{margin-bottom:20px}
-.subject:last-child{margin-bottom:0}
-.subjecttop{display:flex;justify-content:space-between;font-size:13px}
-.page{display:none}.page.active{display:block}
-.btn{border:0;background:var(--primary);color:white;padding:11px 15px;border-radius:9px;font-size:12px;font-weight:700}
-.secondary{background:#f0efff;color:var(--primary)}
-input,select{border:1px solid var(--border);border-radius:8px;padding:11px;width:100%;margin:6px 0 13px;background:white;color:var(--text)}
-label{font-size:12px;color:var(--muted)}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding:14px 0;font-size:13px;gap:10px}
-.mobilebar{display:none}
-@media(max-width:850px){.sidebar{width:190px}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){
- .layout{display:block}.sidebar{display:none}
- .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#171c36;z-index:10;justify-content:space-around;padding:10px 3px}
- .mobilebar button{color:#c3c6dc;background:none;border:0;font-size:10px;padding:6px}
- .mobilebar button.active{color:#b2a9ff}
- .main{padding:20px 14px 85px}
- .columns{grid-template-columns:1fr}
- .top{margin-bottom:18px}
- h1{font-size:21px}
- .stats{gap:9px}
- .card{padding:15px}
- .statnum{font-size:24px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examly | Board Exam Countdown</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar">
- <div class="logo">✦ exam<span>ly.</span></div>
- <div class="nav-title">WORKSPACE</div>
- <button class="navbtn active" data-page="home">◫ &nbsp; Overview</button>
- <button class="navbtn" data-page="exams">▣ &nbsp; Exam Schedule</button>
- <button class="navbtn" data-page="study">▤ &nbsp; Study Planner</button>
- <button class="navbtn" data-page="dates">◷ &nbsp; Important Dates</button>
- <div class="nav-title">ANALYTICS</div>
- <button class="navbtn" data-page="progress">◉ &nbsp; Progress</button>
- <div class="sidebar-bottom">✦ YOUR GOAL<br><br>Small steps every day lead to big results. Keep going!</div>
-</aside>
-<main class="main">
- <header class="top">
-  <div><h1 id="greeting">Good morning, Student! 👋</h1><div class="sub" id="today"></div></div>
-  <div class="avatar">S</div>
- </header>
 
- <div class="page active" id="home">
-  <div class="stats">
-   <div class="card"><div class="statname">Upcoming Exams</div><div class="statnum" id="count">0</div><div class="muted">Your remaining papers</div></div>
-   <div class="card"><div class="statname">Syllabus Completed</div><div class="statnum purple" id="percent">0%</div><div class="muted">Overall progress</div></div>
-   <div class="card"><div class="statname">Topics Remaining</div><div class="statnum" id="remaining">0</div><div class="muted">Keep making progress</div></div>
-   <div class="card"><div class="statname">Subjects</div><div class="statnum" id="subjectsCount">0</div><div class="muted">Being prepared</div></div>
-  </div>
-  <div class="countbox">
-   <div class="countlabel">✦ YOUR NEXT BIG MILESTONE</div>
-   <h2 id="nextName" style="font-size:22px;margin:12px 0 5px">No examination added</h2>
-   <div id="nextDate" style="font-size:12px;color:#d2ccf4">Add your exam timetable</div>
-   <div class="timer">
-    <div class="timeunit"><strong id="days">--</strong><small>DAYS</small></div>
-    <div class="timeunit"><strong id="hours">--</strong><small>HOURS</small></div>
-    <div class="timeunit"><strong id="minutes">--</strong><small>MINUTES</small></div>
-   </div>
-  </div>
-  <div class="columns">
-   <div class="card">
-    <div class="heading">☀ Today's Focus</div>
-    <div id="tasks"></div>
-   </div>
-   <div class="card">
-    <div class="heading">📊 Subject Progress</div>
-    <div id="homeSubjects"></div>
-   </div>
-  </div>
- </div>
+<div class="app">
 
- <div class="page" id="exams">
-  <div class="card">
-   <div class="heading">Exam Schedule</div>
-   <div class="formgrid">
-    <div><label>Subject</label><input id="examSubject" placeholder="Physics"></div>
-    <div><label>Exam Date</label><input id="examDate" type="date"></div>
-    <div><label>Exam Time</label><input id="examTime" type="time" value="10:30"></div>
-    <div><label>Board</label><select id="board"><option>CBSE Class 12</option><option>CBSE Class 11</option><option>Other Board</option></select></div>
-   </div>
-   <button class="btn" onclick="addExam()">+ Add Examination</button>
-   <div id="examList" style="margin-top:15px"></div>
-  </div>
- </div>
+  <aside class="sidebar">
+    <div class="logo">✦ exam<span>ly.</span></div>
 
- <div class="page" id="study">
-  <div class="card">
-   <div class="heading">📚 Create Study Task</div>
-   <label>Subject</label><select id="topicSubject"></select>
-   <label>Chapter / Topic</label><input id="topicName" placeholder="e.g. Current Electricity">
-   <label>Target Date</label><input id="targetDate" type="date">
-   <button class="btn" onclick="addTopic()">+ Add Chapter</button>
-  </div>
-  <div id="topicList"></div>
- </div>
+    <p class="nav-label">WORKSPACE</p>
+    <button class="nav-btn active" data-page="home">◫ Overview</button>
+    <button class="nav-btn" data-page="exams">▣ Exam Schedule</button>
+    <button class="nav-btn" data-page="study">▤ Study Planner</button>
+    <button class="nav-btn" data-page="dates">◷ Important Dates</button>
 
- <div class="page" id="dates">
-  <div class="card">
-   <div class="heading">📅 Important Dates</div>
-   <label>Event Name</label><input id="eventName" placeholder="Admit card release">
-   <label>Event Type</label><select id="eventType"><option>Practical</option><option>Admit Card</option><option>Pre-board</option><option>Result Day</option><option>Other</option></select>
-   <label>Date</label><input id="eventDate" type="date">
-   <button class="btn" onclick="addEvent()">+ Save Event</button>
-   <div id="eventList"></div>
-  </div>
- </div>
+    <p class="nav-label">ANALYTICS</p>
+    <button class="nav-btn" data-page="progress">◉ Progress Dashboard</button>
 
- <div class="page" id="progress">
-  <div class="card">
-   <div class="heading">Your Academic Performance</div>
-   <h1 id="totalProgress" class="purple">0%</h1>
-   <div class="bar"><div id="progressBar"></div></div>
-   <div class="muted" id="progressInfo"></div>
-  </div>
-  <div class="card"><div class="heading">Readiness by Subject</div><div id="readiness"></div></div>
-  <div class="card">
-   <div class="heading">Data & Calendar</div>
-   <button class="btn" onclick="calendar()">Export Calendar</button>
-   <button class="btn secondary" onclick="backup()">Download Backup</button>
-  </div>
- </div>
-</main>
+    <div class="sidebar-bottom">
+      <strong>✦ YOUR GOAL</strong>
+      <p>Small steps every day lead to big results. Stay focused and keep going!</p>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1 id="greeting">Good morning, Student! 👋</h1>
+        <p id="currentDate"></p>
+      </div>
+      <div class="avatar">S</div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="page active" id="home">
+
+      <div class="stats">
+        <div class="card">
+          <p>UPCOMING EXAMS</p>
+          <h2 id="examCount">0</h2>
+          <small>Remaining examinations</small>
+        </div>
+
+        <div class="card">
+          <p>SYLLABUS COMPLETED</p>
+          <h2 id="overallPercent">0%</h2>
+          <small>Overall progress</small>
+        </div>
+
+        <div class="card">
+          <p>TOPICS REMAINING</p>
+          <h2 id="remainingCount">0</h2>
+          <small>Pending chapters</small>
+        </div>
+
+        <div class="card">
+          <p>SUBJECTS</p>
+          <h2 id="subjectCount">0</h2>
+          <small>Preparation plan</small>
+        </div>
+      </div>
+
+      <div class="countdown">
+        <p>✦ YOUR NEXT BIG MILESTONE</p>
+        <h2 id="nextName">No upcoming examination</h2>
+        <small id="nextDate">Add an exam to start your countdown.</small>
+
+        <div class="timer">
+          <div class="time">
+            <strong id="days">--</strong>
+            <small>DAYS</small>
+          </div>
+          <div class="time">
+            <strong id="hours">--</strong>
+            <small>HOURS</small>
+          </div>
+          <div class="time">
+            <strong id="minutes">--</strong>
+            <small>MINUTES</small>
+          </div>
+        </div>
+      </div>
+
+      <div id="warnings"></div>
+
+      <div class="columns">
+        <div class="card">
+          <h2>☀ Today's Study Plan</h2>
+          <p class="muted">Your highest-priority pending topics.</p>
+          <div id="todayTasks"></div>
+        </div>
+
+        <div class="card">
+          <h2>📊 Subject Progress</h2>
+          <div id="homeSubjects"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXAM SCHEDULE -->
+    <section class="page" id="exams">
+      <div class="card">
+        <h2>📅 Examination Schedule</h2>
+
+        <div class="warning">
+          CBSE preset dates are sample planning data, not verified official dates.
+          Always confirm the official date sheet and admit card.
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="importPreset">
+            Import CBSE Class 12 Preset
+          </button>
+          <button class="btn secondary" id="exportCalendar">
+            Export Calendar (.ics)
+          </button>
+        </div>
+
+        <h3>Add an Examination</h3>
+
+        <form id="examForm">
+          <label>Subject</label>
+          <input id="examSubject" required placeholder="Physics">
+
+          <label>Subject Code</label>
+          <input id="examCode" placeholder="042">
+
+          <div class="form-grid">
+            <div>
+              <label>Exam Date</label>
+              <input id="examDate" type="date" required>
+            </div>
+
+            <div>
+              <label>Exam Time</label>
+              <input id="examTime" type="time" value="10:30" required>
+            </div>
+          </div>
+
+          <button class="btn" type="submit">+ Add Examination</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Your Examination Timetable</h2>
+        <div id="examList"></div>
+      </div>
+    </section>
+
+    <!-- STUDY PLANNER -->
+    <section class="page" id="study">
+      <div class="card">
+        <h2>📚 Create Preparation Task</h2>
+
+        <form id="topicForm">
+          <label>Subject</label>
+          <select id="topicSubject" required></select>
+
+          <label>Chapter / Topic</label>
+          <input id="topicName" required placeholder="Electrostatics">
+
+          <label>Target Completion Date</label>
+          <input id="targetDate" type="date">
+
+          <button class="btn" type="submit">+ Add Chapter</button>
+        </form>
+      </div>
+
+      <div id="topicList"></div>
+    </section>
+
+    <!-- IMPORTANT DATES -->
+    <section class="page" id="dates">
+      <div class="card">
+        <h2>📌 Important Academic Dates</h2>
+
+        <form id="eventForm">
+          <label>Event Name</label>
+          <input id="eventName" required placeholder="Physics Practical">
+
+          <label>Event Type</label>
+          <select id="eventType">
+            <option>Practical Examination</option>
+            <option>Admit Card Release</option>
+            <option>Pre-board Examination</option>
+            <option>Project Submission</option>
+            <option>Result Day</option>
+            <option>Other</option>
+          </select>
+
+          <label>Event Date</label>
+          <input id="eventDate" type="date" required>
+
+          <button class="btn" type="submit">+ Save Important Date</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Upcoming Academic Events</h2>
+        <div id="eventList"></div>
+      </div>
+    </section>
+
+    <!-- PROGRESS DASHBOARD -->
+    <section class="page" id="progress">
+      <div class="card">
+        <h2>📈 Academic Performance</h2>
+        <h1 id="dashboardPercent">0%</h1>
+        <div class="bar">
+          <div id="dashboardBar"></div>
+        </div>
+        <p id="dashboardInfo"></p>
+      </div>
+
+      <div class="card">
+        <h2>Subject Readiness</h2>
+        <div id="readiness"></div>
+      </div>
+
+      <div class="card">
+        <h2>⚠ Preparation Warnings</h2>
+        <div id="dashboardWarnings"></div>
+      </div>
+
+      <div class="card">
+        <h2>Data Management</h2>
+        <p>Your information is saved in your browser.</p>
+
+        <div class="btn-row">
+          <button class="btn secondary" id="backupBtn">
+            Download Backup
+          </button>
+
+          <button class="btn secondary" id="restoreBtn">
+            Restore Backup
+          </button>
+
+          <input type="file" id="restoreFile" accept=".json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      EXAMLY · Plan your preparation. Own your future. ✨
+    </footer>
+
+  </main>
 </div>
 
-<div class="mobilebar">
- <button class="active" data-page="home">⌂<br>Home</button>
- <button data-page="exams">▣<br>Exams</button>
- <button data-page="study">▤<br>Study</button>
- <button data-page="dates">◷<br>Dates</button>
- <button data-page="progress">◉<br>Progress</button>
-</div>
-<script>
-const $=id=>document.getElementById(id);
-const KEY="examly_v1";
-const KEY = "examly_v1";
+<nav class="mobile-nav">
+  <button class="active" data-page="home">⌂ Home</button>
+  <button data-page="exams">▣ Exams</button>
+  <button data-page="study">▤ Study</button>
+  <button data-page="dates">◷ Dates</button>
+  <button data-page="progress">◉ Progress</button>
+</nav>
 
-const CBSE12_2027 = [
-  ["Physics","042","2027-02-16"],
-  ["Physical Education","048","2027-02-18"],
-  ["Accountancy","055","2027-02-23"],
-  ["Geography","029","2027-02-25"],
-  ["Chemistry","043","2027-02-27"],
-  ["Psychology","037","2027-03-02"],
-  ["English Core","301","2027-03-05"],
-  ["Mathematics","041","2027-03-09"],
-  ["Hindi Core","302","2027-03-13"],
-  ["Economics","030","2027-03-16"],
-  ["Political Science","028","2027-03-19"],
-  ["Biology","044","2027-03-25"],
-  ["History","027","2027-03-27"],
-  ["Sociology","039","2027-03-30"],
-  ["Computer Science","083","2027-03-31"],
-  ["Business Studies","054","2027-04-01"],
-  ["Legal Studies","074","2027-04-08"]
-];
-
-let data;
-try {
-  data = JSON.parse(localStorage.getItem(KEY));
-} catch(e) {
-  data = null;
-}
-
-if (!data || !Array.isArray(data.exams)) {
-  data = {exams:[],topics:[],events:[]};
-}
-
-
-const CBSE12_2027 = [
-  ["Physics","042","2027-02-16"],
-  ["Physical Education","048","2027-02-18"],
-  ["Accountancy","055","2027-02-23"],
-  ["Geography","029","2027-02-25"],
-  ["Chemistry","043","2027-02-27"],
-  ["Psychology","037","2027-03-02"],
-  ["English Core","301","2027-03-05"],
-  ["Mathematics","041","2027-03-09"],
-  ["Hindi Core","302","2027-03-13"],
-  ["Economics","030","2027-03-16"],
-  ["Political Science","028","2027-03-19"],
-  ["Biology","044","2027-03-25"],
-  ["History","027","2027-03-27"],
-  ["Sociology","039","2027-03-30"],
-  ["Computer Science","083","2027-03-31"],
-  ["Business Studies","054","2027-04-01"],
-  ["Legal Studies","074","2027-04-08"]
-];
-
-// Load existing saved data
-let data;
-try {
-  data = JSON.parse(localStorage.getItem(KEY));
-} catch(e) {
-  data = null;
-}
-
-if (!data || !Array.isArray(data.exams)) {
-  data = {exams:[],topics:[],events:[]};
-}
-
-data.topics ||= [];
-data.events ||= [];
-
-// Insert or update official CBSE preset dates
-CBSE12_2027.forEach(([subject,code,date]) => {
-  const existing = data.exams.find(
-    e => e.subject.toLowerCase() === subject.toLowerCase()
-  );
-
-  if (existing) {
-    existing.date = date;
-    existing.time = "10:30";
-    existing.code = code;
-  } else {
-    data.exams.push({
-      id: Math.random().toString(36).slice(2,10),
-      subject,
-      code,
-      date,
-      time: "10:30"
-    });
-  }
-});
-
-localStorage.setItem(KEY, JSON.stringify(data));
-
-  data.exams = CBSE12_2027.map(([subject,code,date]) => ({
-    id: Math.random().toString(36).slice(2,10),
-    subject,
-    code,
-    date,
-    time: "10:30"
-  }));
-}
-
-data.topics ||= [];
-data.events ||= [];
-
-localStorage.setItem(KEY, JSON.stringify(data));
-try{data=JSON.parse(localStorage.getItem(KEY))||{exams:[],topics:[],events:[]}}
-catch(e){data={exams:[],topics:[],events:[]}}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
-const id=()=>Math.random().toString(36).slice(2,10);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const subjects=()=>[...new Set([...data.exams.map(e=>e.subject),...data.topics.map(t=>t.subject)])];
-const future=()=>data.exams.filter(e=>new Date(e.date+'T'+e.time)>new Date()).sort((a,b)=>new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time));
-const list=s=>data.topics.filter(t=>t.subject===s);
-const pct=s=>{let a=list(s);return a.length?Math.round(a.filter(t=>t.done).length/a.length*100):0};
-const overall=()=>data.topics.length?Math.round(data.topics.filter(t=>t.done).length/data.topics.length*100):0;
-const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString();
-
-function navigate(page){
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));
- document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- render();
-}
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));
-
-function addExam(){
- let subject=$('examSubject').value.trim(),date=$('examDate').value,time=$('examTime').value;
- if(!subject||!date||!time)return alert('Fill all exam details');
- if(new Date(date+'T'+time)<new Date())return alert('Choose a future date');
- data.exams.push({id:id(),subject,date,time});save();$('examSubject').value='';render();
-}
-function addTopic(){
- let subject=$('topicSubject').value,name=$('topicName').value.trim();
- if(!subject||!name)return alert('Add a subject and chapter');
- data.topics.push({id:id(),subject,name,date:$('targetDate').value,done:false});
- save();$('topicName').value='';render();
-}
-function addEvent(){
- let name=$('eventName').value.trim(),date=$('eventDate').value;
- if(!name||!date)return alert('Fill event details');
- data.events.push({id:id(),name,date,type:$('eventType').value});
- save();$('eventName').value='';render();
-}
-function toggle(id,checked){
- let t=data.topics.find(t=>t.id===id);
- if(t){t.done=checked;save();render()}
-}
-function remove(type,id){
- if(confirm('Delete this item?')){data[type]=data[type].filter(x=>x.id!==id);save();render()}
-}
-function render(){
- let f=future(),n=f[0],p=overall(),ss=subjects();
- $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- let hour=new Date().getHours();
- $('greeting').textContent=(hour<12?'Good morning':hour<17?'Good afternoon':'Good evening')+', Student! 👋';
- $('count').textContent=f.length;$('percent').textContent=p+'%';
- $('remaining').textContent=data.topics.filter(t=>!t.done).length;$('subjectsCount').textContent=ss.length;
- $('nextName').textContent=n?n.subject:'No examination added';
- $('nextDate').textContent=n?fmt(n.date)+' · '+n.time:'Add your exam timetable';
- $('topicSubject').innerHTML=ss.map(s=>`<option>${esc(s)}</option>`).join('');
- $('examList').innerHTML=data.exams.map(e=>`<div class="item"><div><b>${esc(e.subject)}</b><div class="muted">${fmt(e.date)} · ${e.time}</div></div><button class="btn secondary" onclick="remove('exams','${e.id}')">Delete</button></div>`).join('')||'<p class="muted">No examinations added yet.</p>';
- $('topicList').innerHTML=ss.map(s=>`<div class="card"><div class="heading">${esc(s)} <span class="purple">${pct(s)}%</span></div><div class="bar"><div style="width:${pct(s)}%"></div></div>${list(s).map(t=>`<div class="task"><input type="checkbox" ${t.done?'checked':''} onchange="toggle('${t.id}',this.checked)"><div class="tasktext ${t.done?'done':''}">${esc(t.name)}<div class="muted">${t.date?fmt(t.date):'No deadline'}</div></div><button class="btn secondary" onclick="remove('topics','${t.id}')">×</button></div>`).join('')}</div>`).join('');
- let pending=data.topics.filter(t=>!t.done).sort((a,b)=>{
- let ea=f.find(e=>e.subject===a.subject),eb=f.find(e=>e.subject===b.subject);
- return (ea?new Date(ea.date):new Date('2999-01-01'))-(eb?new Date(eb.date):new Date('2999-01-01'));
- });
- $('tasks').innerHTML=pending.slice(0,4).map(t=>`<div class="task"><input type="checkbox" onchange="toggle('${t.id}',this.checked)"><div class="tasktext">${esc(t.name)}<div class="muted">${esc(t.subject)}</div></div><span class="tag">Priority</span></div>`).join('')||'<p class="muted">All tracked topics completed! 🎉</p>';
- $('homeSubjects').innerHTML=ss.map(s=>`<div class="subject"><div class="subjecttop"><b>${esc(s)}</b><span>${pct(s)}%</span></div><div class="bar"><div style="width:${pct(s)}%"></div></div></div>`).join('')||'<p class="muted">Add exams to see progress.</p>';
- $('eventList').innerHTML=data.events.map(e=>`<div class="item"><div><b>${esc(e.name)}</b><div class="muted">${esc(e.type)} · ${fmt(e.date)}</div></div><button class="btn secondary" onclick="remove('events','${e.id}')">Delete</button></div>`).join('');
- $('totalProgress').textContent=p+'%';$('progressBar').style.width=p+'%';
- $('progressInfo').textContent=data.topics.filter(t=>t.done).length+' of '+data.topics.length+' chapters completed';
- $('readiness').innerHTML=ss.map(s=>`<div class="subject"><div class="subjecttop"><b>${esc(s)}</b><span>${pct(s)}%</span></div><div class="bar"><div style="width:${pct(s)}%"></div></div></div>`).join('');
-}
-function countdown(){
- let n=future()[0];
- if(!n){['days','hours','minutes'].forEach(k=>$(k).textContent='--');return}
- let ms=Math.max(0,new Date(n.date+'T'+n.time)-new Date());
- $('days').textContent=Math.floor(ms/86400000);
- $('hours').textContent=String(Math.floor(ms%86400000/3600000)).padStart(2,'0');
- $('minutes').textContent=String(Math.floor(ms%3600000/60000)).padStart(2,'0');
-}
-function download(content,name,type){
- let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));
- a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
-}
-function backup(){download(JSON.stringify(data,null,2),'examly-backup.json','application/json')}
-function calendar(){
- let events=[...data.exams.map(e=>({name:e.subject+' Exam',date:e.date,time:e.time})),...data.events.map(e=>({name:e.name,date:e.date,time:'09:00'}))];
- let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Examly//EN\r\n';
- events.forEach(e=>ics+=`BEGIN:VEVENT\r\nUID:${id()}@examly\r\nDTSTART:${e.date.replaceAll('-','')}T${(e.time||'09:00').replace(':','')}00\r\nSUMMARY:${e.name.replace(/[;,\\]/g,' ')}\r\nEND:VEVENT\r\n`);
- download(ics+'END:VCALENDAR','examly-calendar.ics','text/calendar');
-}
-render();countdown();setInterval(countdown,1000);
-</script>
+<script src="script.js"></script>
 </body>
 </html>
