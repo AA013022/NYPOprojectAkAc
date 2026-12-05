@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board Exam Countdown</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#19233b;font-family:Arial,sans-serif}
+header{background:#192c50;color:white;padding:25px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:25px}
+header p{color:#c5d4ed;margin:7px 0 0}
+.container{max-width:1100px;margin:25px auto;padding:0 18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:white;border-radius:14px;padding:20px;margin-bottom:17px;box-shadow:0 3px 15px #14213b0b}
+.stat{font-size:30px;font-weight:bold;color:#365fe9;margin-top:10px}
+.label{font-size:13px;color:#78839b}
+.countdown{background:#263f70;color:white}
+.countdown .label{color:#d1dcf0}
+.timer{display:flex;gap:12px;margin-top:20px}
+.timer div{background:#ffffff18;border-radius:10px;padding:15px;flex:1;text-align:center}
+.timer strong{font-size:30px;display:block}
+nav{display:flex;gap:8px;overflow:auto;margin-bottom:20px}
+nav button,.btn{border:0;border-radius:8px;padding:11px 16px;background:#e9edfa;color:#263f70;cursor:pointer;font-weight:bold}
+nav button.active,.primary{background:#365fe9;color:white}
+input,select{padding:11px;border:1px solid #dce2ed;border-radius:8px;width:100%;margin:6px 0 13px;background:white}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h2{font-size:20px;margin-top:0}
+h3{font-size:16px}
+.exam,.topic,.event{border-bottom:1px solid #e8ebf2;padding:13px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.small{font-size:12px;color:#7b8599}
+.progress{height:8px;background:#e8ecf4;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:#365fe9}
+.done{text-decoration:line-through;color:#929bad}
+section[hidden]{display:none}
+footer{text-align:center;color:#8b94a5;padding:25px;font-size:13px}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.timer strong{font-size:22px}header h1{font-size:21px}.container{margin-top:15px}.card{padding:15px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <h1>🎓 Board Exam Countdown</h1>
+  <p>Your exams. Your preparation. Your success.</p>
+ </div>
+ <div id="date"></div>
+</header>
+
+<main class="container">
+
+<div class="grid">
+ <div class="card"><div class="label">UPCOMING EXAMS</div><div class="stat" id="examCount">0</div></div>
+ <div class="card"><div class="label">SYLLABUS COMPLETED</div><div class="stat" id="percentage">0%</div></div>
+ <div class="card"><div class="label">TOPICS REMAINING</div><div class="stat" id="remaining">0</div></div>
+</div>
+
+<div class="card countdown">
+ <div class="label">NEXT EXAMINATION</div>
+ <h2 id="nextExam">No exam scheduled</h2>
+ <div id="nextDate">Add your examination details</div>
+ <div class="timer">
+  <div><strong id="days">--</strong><span class="label">Days</span></div>
+  <div><strong id="hours">--</strong><span class="label">Hours</span></div>
+  <div><strong id="minutes">--</strong><span class="label">Minutes</span></div>
+ </div>
+</div>
+
+<nav>
+ <button class="active" onclick="show('today',this)">Today</button>
+ <button onclick="show('exams',this)">Exams</button>
+ <button onclick="show('study',this)">Preparation</button>
+ <button onclick="show('dates',this)">Important Dates</button>
+ <button onclick="show('dashboard',this)">Dashboard</button>
+</nav>
+
+<section id="today">
+ <div class="card">
+  <h2>☀ Today's Study Plan</h2>
+  <p class="small">Your highest-priority pending chapters.</p>
+  <div id="todayTasks">Add chapters to create your study plan.</div>
+ </div>
+ <div class="card">
+  <h2>Upcoming Examinations</h2>
+  <div id="upcoming"></div>
+ </div>
+</section>
+
+<section id="exams" hidden>
+ <div class="card">
+  <h2>➕ Add Examination</h2>
+  <div class="formgrid">
+   <div><label>Subject</label><input id="subject" placeholder="Physics"></div>
+   <div><label>Exam Date</label><input id="examDate" type="date"></div>
+   <div><label>Exam Time</label><input id="examTime" type="time" value="10:30"></div>
+   <div><label>Board</label><select id="board"><option>CBSE Class 12</option><option>CBSE Class 11</option><option>Other Board</option></select></div>
+  </div>
+  <button class="btn primary" onclick="addExam()">Add Exam</button>
+ </div>
+ <div class="card"><h2>Exam Schedule</h2><div id="examList"></div></div>
+</section>
+
+<section id="study" hidden>
+ <div class="card">
+  <h2>📚 Add Preparation Topic</h2>
+  <label>Subject</label><select id="topicSubject"></select>
+  <label>Chapter / Topic</label><input id="topicName" placeholder="Electrostatics">
+  <label>Target Date</label><input id="targetDate" type="date">
+  <button class="btn primary" onclick="addTopic()">Add Topic</button>
+ </div>
+ <div id="subjects"></div>
+</section>
+
+<section id="dates" hidden>
+ <div class="card">
+  <h2>📌 Add Important Date</h2>
+  <label>Event Type</label>
+  <select id="eventType">
+   <option>Practical Examination</option>
+   <option>Admit Card Release</option>
+   <option>Pre-board Examination</option>
+   <option>Result Day</option>
+   <option>Project Submission</option>
+   <option>Other</option>
+  </select>
+  <label>Event Name</label><input id="eventName" placeholder="Physics Practical">
+  <label>Date</label><input id="eventDate" type="date">
+  <button class="btn primary" onclick="addEvent()">Save Date</button>
+ </div>
+ <div class="card"><h2>Important Dates</h2><div id="eventList"></div></div>
+</section>
+
+<section id="dashboard" hidden>
+ <div class="card">
+  <h2>📊 Progress Dashboard</h2>
+  <h3 id="dashPercent">0% Complete</h3>
+  <div class="progress"><div id="dashBar"></div></div>
+  <p class="small" id="dashText"></p>
+ </div>
+ <div class="card"><h2>Subject Readiness</h2><div id="readiness"></div></div>
+ <div class="card">
+  <h2>Data Management</h2>
+  <button class="btn primary" onclick="exportCalendar()">Export Calendar (.ics)</button>
+  <button class="btn" onclick="backup()">Download Backup</button>
+  <button class="btn" onclick="document.getElementById('restore').click()">Restore Backup</button>
+  <input id="restore" type="file" accept=".json" hidden onchange="restoreBackup(event)">
+ </div>
+</section>
+
+</main>
+<footer>Board Exam Countdown · Study smart, stay consistent. ✨</footer>
+
+<script>
+const KEY="boardCountdownData";
+let data;
+try{
+ data=JSON.parse(localStorage.getItem(KEY))||{exams:[],topics:[],events:[]};
+}catch(e){data={exams:[],topics:[],events:[]}}
+
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>new Date().toISOString().slice(0,10);
+const format=d=>new Date(d+"T00:00:00").toLocaleDateString();
+const future=()=>data.exams.filter(e=>new Date(e.date+"T"+e.time)>new Date()).sort((a,b)=>new Date(a.date+"T"+a.time)-new Date(b.date+"T"+b.time));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const subjects=()=>[...new Set(data.exams.map(e=>e.subject).concat(data.topics.map(t=>t.subject)))];
+const list=s=>data.topics.filter(t=>t.subject===s);
+const percent=s=>{let a=list(s);return a.length?Math.round(a.filter(t=>t.done).length/a.length*100):0};
+const overall=()=>data.topics.length?Math.round(data.topics.filter(t=>t.done).length/data.topics.length*100):0;
+
+function show(name,btn){
+ document.querySelectorAll("main section").forEach(s=>s.hidden=true);
+ $(name).hidden=false;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function addExam(){
+ let subject=$("subject").value.trim(),date=$("examDate").value,time=$("examTime").value;
+ if(!subject||!date||!time)return alert("Enter all exam details.");
+ if(new Date(date+"T"+time)<new Date())return alert("Choose a future date.");
+ data.exams.push({id:uid(),subject,date,time});
+ save();$("subject").value="";render();
+}
+
+function addTopic(){
+ let subject=$("topicSubject").value,name=$("topicName").value.trim(),date=$("targetDate").value;
+ if(!subject||!name)return alert("Add a subject and chapter.");
+ data.topics.push({id:uid(),subject,name,date,done:false});
+ save();$("topicName").value="";render();
+}
+
+function addEvent(){
+ let name=$("eventName").value.trim(),date=$("eventDate").value;
+ if(!name||!date)return alert("Enter event name and date.");
+ data.events.push({id:uid(),name,date,type:$("eventType").value});
+ save();$("eventName").value="";render();
+}
+
+function deleteItem(type,id){
+ if(!confirm("Delete this item?"))return;
+ data[type]=data[type].filter(x=>x.id!==id);
+ save();render();
+}
+
+function toggle(id,checked){
+ let t=data.topics.find(t=>t.id===id);
+ if(t){t.done=checked;save();render()}
+}
+
+function render(){
+ let f=future(),next=f[0],p=overall();
+ $("date").textContent=new Date().toDateString();
+ $("examCount").textContent=f.length;
+ $("percentage").textContent=p+"%";
+ $("remaining").textContent=data.topics.filter(t=>!t.done).length;
+ $("nextExam").textContent=next?next.subject:"No exam scheduled";
+ $("nextDate").textContent=next?format(next.date):"Add your examination details";
+ $("topicSubject").innerHTML=subjects().map(s=>`<option>${esc(s)}</option>`).join("");
+
+ $("examList").innerHTML=data.exams.map(e=>`
+ <div class="exam"><div><b>${esc(e.subject)}</b><div class="small">${format(e.date)} · ${e.time}</div></div>
+ <button class="btn" onclick="deleteItem('exams','${e.id}')">Delete</button></div>`).join("")||"No exams added.";
+
+ $("upcoming").innerHTML=f.slice(0,5).map(e=>`
+ <div class="exam"><b>${esc(e.subject)}</b><span class="small">${format(e.date)}</span></div>`).join("")||"No upcoming examinations.";
+
+ $("subjects").innerHTML=subjects().map(s=>{
+ let a=list(s);
+ return `<div class="card"><h3>${esc(s)} — ${percent(s)}%</h3>
+ <div class="progress"><div style="width:${percent(s)}%"></div></div>
+ ${a.map(t=>`<div class="topic">
+ <label style="display:flex;align-items:center;gap:9px">
+ <input type="checkbox" style="width:auto" ${t.done?"checked":""} onchange="toggle('${t.id}',this.checked)">
+ <span class="${t.done?'done':''}">${esc(t.name)}</span>
+ </label><span class="small">${t.date?format(t.date):""}</span>
+ </div>`).join("")}</div>`
+ }).join("")||"Add an exam to begin.";
+
+ let pending=data.topics.filter(t=>!t.done).sort((a,b)=>{
+ let ea=f.find(e=>e.subject===a.subject),eb=f.find(e=>e.subject===b.subject);
+ return (ea?new Date(ea.date):new Date("2999-01-01"))-(eb?new Date(eb.date):new Date("2999-01-01"));
+ });
+ $("todayTasks").innerHTML=pending.slice(0,3).map(t=>`
+ <div class="topic"><label><input type="checkbox" style="width:auto" onchange="toggle('${t.id}',this.checked)"> ${esc(t.name)} <span class="small">(${esc(t.subject)})</span></label></div>`).join("")||"🎉 All tracked chapters completed!";
+
+ $("eventList").innerHTML=data.events.map(e=>`
+ <div class="event"><div><b>${esc(e.name)}</b><div class="small">${esc(e.type)} · ${format(e.date)}</div></div>
+ <button class="btn" onclick="deleteItem('events','${e.id}')">Delete</button></div>`).join("")||"No important dates.";
+
+ $("dashPercent").textContent=p+"% Complete";
+ $("dashBar").style.width=p+"%";
+ $("dashText").textContent=data.topics.filter(t=>t.done).length+" of "+data.topics.length+" chapters completed.";
+ $("readiness").innerHTML=subjects().map(s=>`
+ <p>${esc(s)} — ${percent(s)}%</p><div class="progress"><div style="width:${percent(s)}%"></div></div>`).join("")||"No subjects yet.";
+}
+
+function countdown(){
+ let n=future()[0];
+ if(!n){["days","hours","minutes"].forEach(x=>$(x).textContent="--");return}
+ let ms=Math.max(0,new Date(n.date+"T"+n.time)-new Date());
+ $("days").textContent=Math.floor(ms/86400000);
+ $("hours").textContent=Math.floor(ms%86400000/3600000);
+ $("minutes").textContent=Math.floor(ms%3600000/60000);
+}
+
+function backup(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ download(blob,"board-exam-backup.json");
+}
+
+function restoreBackup(e){
+ let file=e.target.files[0];if(!file)return;
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result);
+ if(!Array.isArray(x.exams)||!Array.isArray(x.topics)||!Array.isArray(x.events))throw Error();
+ data=x;save();render();alert("Backup restored.");
+ }catch(err){alert("Invalid backup file.")}
+ };
+ r.readAsText(file);
+}
+
+function exportCalendar(){
+ let all=[...data.exams.map(e=>({name:e.subject+" Exam",date:e.date,time:e.time})),...data.events.map(e=>({name:e.name,date:e.date,time:"09:00"}))];
+ let ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Board Countdown//EN\r\n";
+ all.forEach(e=>{
+ let d=e.date.replace(/-/g,""),t=(e.time||"09:00").replace(":","");
+ ics+="BEGIN:VEVENT\r\nUID:"+uid()+"@boardcountdown\r\nDTSTART:"+d+"T"+t+"00\r\nSUMMARY:"+e.name.replace(/[;,\\]/g," ")+"\r\nEND:VEVENT\r\n";
+ });
+ ics+="END:VCALENDAR";
+ download(new Blob([ics],{type:"text/calendar"}),"board-exams.ics");
+}
+
+function download(blob,name){
+ let a=document.createElement("a"),url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+
+render();countdown();setInterval(countdown,1000);
+</script>
+</body>
+</html>
