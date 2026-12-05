@@ -221,7 +221,65 @@ if (!data || !Array.isArray(data.exams)) {
   data = {exams:[],topics:[],events:[]};
 }
 
-if (!data.exams.length) {
+
+const CBSE12_2027 = [
+  ["Physics","042","2027-02-16"],
+  ["Physical Education","048","2027-02-18"],
+  ["Accountancy","055","2027-02-23"],
+  ["Geography","029","2027-02-25"],
+  ["Chemistry","043","2027-02-27"],
+  ["Psychology","037","2027-03-02"],
+  ["English Core","301","2027-03-05"],
+  ["Mathematics","041","2027-03-09"],
+  ["Hindi Core","302","2027-03-13"],
+  ["Economics","030","2027-03-16"],
+  ["Political Science","028","2027-03-19"],
+  ["Biology","044","2027-03-25"],
+  ["History","027","2027-03-27"],
+  ["Sociology","039","2027-03-30"],
+  ["Computer Science","083","2027-03-31"],
+  ["Business Studies","054","2027-04-01"],
+  ["Legal Studies","074","2027-04-08"]
+];
+
+// Load existing saved data
+let data;
+try {
+  data = JSON.parse(localStorage.getItem(KEY));
+} catch(e) {
+  data = null;
+}
+
+if (!data || !Array.isArray(data.exams)) {
+  data = {exams:[],topics:[],events:[]};
+}
+
+data.topics ||= [];
+data.events ||= [];
+
+// Insert or update official CBSE preset dates
+CBSE12_2027.forEach(([subject,code,date]) => {
+  const existing = data.exams.find(
+    e => e.subject.toLowerCase() === subject.toLowerCase()
+  );
+
+  if (existing) {
+    existing.date = date;
+    existing.time = "10:30";
+    existing.code = code;
+  } else {
+    data.exams.push({
+      id: Math.random().toString(36).slice(2,10),
+      subject,
+      code,
+      date,
+      time: "10:30"
+    });
+  }
+});
+
+localStorage.setItem(KEY, JSON.stringify(data));
+
   data.exams = CBSE12_2027.map(([subject,code,date]) => ({
     id: Math.random().toString(36).slice(2,10),
     subject,
